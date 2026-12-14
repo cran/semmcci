@@ -12,6 +12,29 @@
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
+#' @details
+#' Let \eqn{s \left( \boldsymbol{\theta} \right)} map the unstandardized
+#' parameters to the completely standardized solution
+#' (`lavaan::standardizedSolution(type = "std.all")`):
+#' a regression coefficient of \eqn{y} on \eqn{x} becomes
+#' \eqn{\beta \, \sigma_{x} / \sigma_{y}} with model-implied standard
+#' deviations, a covariance becomes a correlation,
+#' and a variance becomes a proportion of the model-implied variance.
+#' The standardized draws are
+#' \eqn{s \left( \hat{\boldsymbol{\theta}}^{\ast}_{r} \right)},
+#' with the draws \eqn{\hat{\boldsymbol{\theta}}^{\ast}_{r}} from `mc`
+#' (see [MC()] and [MCMI()]),
+#' and a defined parameter
+#' \eqn{\phi = h \left( \boldsymbol{\theta} \right)} is computed from the
+#' standardized component parameters,
+#' \eqn{\hat{\phi}^{\ast}_{r} = h \left( s \left(
+#' \hat{\boldsymbol{\theta}}^{\ast}_{r} \right) \right)}.
+#' The confidence intervals are the percentile intervals
+#' \eqn{\left[ \hat{G}^{-1} \left( \alpha / 2 \right), \hat{G}^{-1} \left( 1 -
+#' \alpha / 2 \right) \right]},
+#' where \eqn{\hat{G}} is the empirical distribution function of the draws
+#' (Preacher & Selig, 2012).
+#'
 #' @inheritParams MC
 #' @param mc Output of the [MC()] or [MCMI()] function.
 #'
@@ -26,7 +49,7 @@
 #'     \item{fun}{Function used ("MCStd").}
 #'   }
 #'
-#' @examples
+#' @examplesIf requireNamespace("psych", quietly = TRUE)
 #' library(semmcci)
 #' library(lavaan)
 #'
@@ -85,11 +108,18 @@
 #' *Behavior Research Methods*.
 #' \doi{10.3758/s13428-023-02114-4}
 #'
+#' Preacher, K. J., & Selig, J. P. (2012).
+#' Advantages of Monte Carlo confidence intervals for indirect effects.
+#' *Communication Methods and Measures*, *6*(2), 77--98.
+#' \doi{10.1080/19312458.2012.679848}
+#'
 #' @family Monte Carlo in Structural Equation Modeling Functions
 #' @keywords semmcci mc
 #' @export
-MCStd <- function(mc,
-                  alpha = c(0.001, 0.01, 0.05)) {
+MCStd <- function(
+  mc,
+  alpha = c(0.001, 0.01, 0.05)
+) {
   stopifnot(
     inherits(
       x = mc,
@@ -104,7 +134,7 @@ MCStd <- function(mc,
     alpha = alpha
   )
   thetahat_std <- as.vector(
-    lavaan::standardizedSolution(
+    x = lavaan::standardizedSolution(
       object = mc$args$lav,
       type = "std.all",
       se = FALSE,
@@ -120,62 +150,36 @@ MCStd <- function(mc,
     ]
   )
   names(
-    thetahat_std
+    x = thetahat_std
   ) <- colnames(
-    mc$thetahatstar
+    x = mc$thetahatstar
   )
   i_free <- mc$args$lav@ParTable$free > 0
-  foo <- function(i,
-                  p) {
-    out <- tryCatch(
-      {
-        .StdLav(
-          est = mc$thetahatstar[
-            i,
-            i_free
-          ],
-          object = mc$args$lav
-        )
-      },
-      warning = function(w) {
-        rep(
-          x = NA,
-          times = p
-        )
-      },
-      error = function(e) {
-        rep(
-          x = NA,
-          times = p
-        )
-      }
-    )
-    out
-  }
-  thetahatstar_std <- lapply(
-    X = seq_len(
-      dim(
-        mc$thetahatstar
-      )[1]
-    ),
-    FUN = foo,
+  thetahatstar_std <- .MCApply(
+    X = mc$thetahatstar[
+      ,
+      i_free,
+      drop = FALSE
+    ],
+    FUN = function(est) {
+      .StdLav(
+        est = est,
+        object = mc$args$lav
+      )
+    },
     p = length(
-      thetahat_std
+      x = thetahat_std
     )
-  )
-  thetahatstar_std <- do.call(
-    what = "rbind",
-    args = thetahatstar_std
   )
   colnames(
-    thetahatstar_std
+    x = thetahatstar_std
   ) <- colnames(
-    mc$thetahatstar
+    x = mc$thetahatstar
   )
   # remove mean structure
   thetahatstar_std <- thetahatstar_std[
     ,
-    which(mc$args$lav@ParTable$op != "~1"),
+    which(x = mc$args$lav@ParTable$op != "~1"),
     drop = FALSE
   ]
   out <- list(
@@ -188,9 +192,9 @@ MCStd <- function(mc,
     thetahatstar = thetahatstar_std,
     fun = "MCStd"
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "semmcci",
-    class(out)
+    class(x = out)
   )
   out
 }

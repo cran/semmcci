@@ -6,7 +6,7 @@
 #' @param Z Numeric matrix.
 #'   `n` by `k` matrix of independent random variates
 #'   from the standard univariate normal distribution
-#'   \eqn{\mathbf{Z}}.
+#'   \eqn{\boldsymbol{Z}}.
 #' @param svd Object.
 #'   Result of [svd()].
 #'
@@ -15,13 +15,19 @@
 #' @family Random Gaussian Functions
 #' @keywords randomGaussian random svd internal
 #' @noRd
-.RandomGaussianSVD <- function(Z,
-                               svd) {
-  Z %*% svd$u %*% (
-    t(svd$v) * sqrt(
-      pmax(
-        svd$d,
-        0
+.RandomGaussianSVD <- function(
+  Z,
+  svd
+) {
+  # multiply the small k by k matrices first:
+  # O(n k^2) instead of two n by k products
+  Z %*% (
+    svd$u %*% (
+      t(x = svd$v) * sqrt(
+        x = pmax(
+          svd$d,
+          0
+        )
       )
     )
   )

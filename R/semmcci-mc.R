@@ -13,6 +13,39 @@
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
+#' @details
+#' Let \eqn{\hat{\boldsymbol{\theta}}} be the vector of parameter estimates
+#' and \eqn{\hat{\boldsymbol{V}}} its sampling covariance matrix,
+#' `lavaan::coef(lav)` and `lavaan::vcov(lav)`.
+#' The Monte Carlo draws are
+#' \deqn{\hat{\boldsymbol{\theta}}^{\ast}_{r} = \hat{\boldsymbol{\theta}} +
+#' \boldsymbol{A}^{\prime} \boldsymbol{z}_{r}, \quad \boldsymbol{z}_{r} \sim
+#' \mathcal{N} \left( \boldsymbol{0}, \boldsymbol{I} \right), \quad r = 1,
+#' \dots, R,}
+#' where \eqn{\boldsymbol{A}^{\prime} \boldsymbol{A} = \hat{\boldsymbol{V}}}.
+#' With `decomposition = "eigen"`,
+#' \eqn{\hat{\boldsymbol{V}} = \boldsymbol{Q} \boldsymbol{\Lambda}
+#' \boldsymbol{Q}^{\prime}} and
+#' \eqn{\boldsymbol{A} = \boldsymbol{Q} \boldsymbol{\Lambda}_{+}^{1 / 2}
+#' \boldsymbol{Q}^{\prime}},
+#' with negative eigenvalues set to zero
+#' (the draws do not depend on the signs of the eigenvectors);
+#' with `decomposition = "chol"`, \eqn{\boldsymbol{A}} is the upper Cholesky
+#' factor (the eigenvalue decomposition is used if it fails);
+#' `decomposition = "svd"` uses the singular value decomposition.
+#' With `pd = TRUE`, the function stops unless every eigenvalue
+#' \eqn{\lambda_{l} \geq - \mathrm{tol} \left| \lambda_{1} \right|}.
+#' A defined parameter \eqn{\phi = h \left( \boldsymbol{\theta} \right)},
+#' given by the `:=` operator in the model syntax,
+#' has the draws
+#' \eqn{\hat{\phi}^{\ast}_{r} = h \left( \hat{\boldsymbol{\theta}}^{\ast}_{r}
+#' \right)}.
+#' The confidence intervals are the percentile intervals
+#' \eqn{\left[ \hat{G}^{-1} \left( \alpha / 2 \right), \hat{G}^{-1} \left( 1 -
+#' \alpha / 2 \right) \right]},
+#' where \eqn{\hat{G}} is the empirical distribution function of the draws
+#' (Preacher & Selig, 2012).
+#'
 #' @param lav Object of class `lavaan`.
 #' @param R Positive integer.
 #'   Number of Monte Carlo replications.
@@ -21,7 +54,11 @@
 #' @param decomposition Character string.
 #'   Matrix decomposition of the sampling variance-covariance matrix
 #'   for the data generation.
-#'   If `decomposition = "chol"`, use Cholesky decomposition.
+#'   If `decomposition = "chol"`, use Cholesky decomposition;
+#'   if the Cholesky decomposition fails
+#'   (for example, a singular matrix
+#'   from equality constraints),
+#'   the eigenvalue decomposition is used.
 #'   If `decomposition = "eigen"`, use eigenvalue decomposition.
 #'   If `decomposition = "svd"`, use singular value decomposition.
 #' @param pd Logical.
@@ -44,7 +81,7 @@
 #'     \item{fun}{Function used ("MC").}
 #'   }
 #'
-#' @examples
+#' @examplesIf requireNamespace("psych", quietly = TRUE)
 #' library(semmcci)
 #' library(lavaan)
 #'
@@ -91,13 +128,15 @@
 #' @family Monte Carlo in Structural Equation Modeling Functions
 #' @keywords semmcci mc
 #' @export
-MC <- function(lav,
-               R = 20000L,
-               alpha = c(0.001, 0.01, 0.05),
-               decomposition = "eigen",
-               pd = TRUE,
-               tol = 1e-06,
-               seed = NULL) {
+MC <- function(
+  lav,
+  R = 20000L,
+  alpha = c(0.001, 0.01, 0.05),
+  decomposition = "eigen",
+  pd = TRUE,
+  tol = 1e-06,
+  seed = NULL
+) {
   stopifnot(
     inherits(
       x = lav,
@@ -114,19 +153,19 @@ MC <- function(lav,
     seed = seed
   )
   # mc
-  if (!is.null(decomposition)) {
+  if (!is.null(x = decomposition)) {
     if (decomposition == "chol") {
       pd <- FALSE
     }
   }
   ## set up Monte Carlo
-  if (!is.null(seed)) {
-    set.seed(seed)
+  if (!is.null(x = seed)) {
+    set.seed(seed = seed)
   }
   thetahatstar <- .ThetaHatStar(
     R = R,
-    scale = lavaan::vcov(lav),
-    location = lavaan::coef(lav),
+    scale = lavaan::vcov(object = lav),
+    location = lavaan::coef(object = lav),
     decomposition = decomposition,
     pd = pd,
     tol = tol
@@ -152,9 +191,9 @@ MC <- function(lav,
     thetahatstar = thetahatstar,
     fun = "MC"
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "semmcci",
-    class(out)
+    class(x = out)
   )
   out
 }

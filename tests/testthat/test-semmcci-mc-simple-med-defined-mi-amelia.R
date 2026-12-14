@@ -1,28 +1,28 @@
 ## ---- test-semmcci-mc-simple-med-defined-mi-amelia
 lapply(
   X = 1,
-  FUN = function(i,
-                 n,
-                 R,
-                 m,
-                 tol,
-                 text) {
+  FUN = function(i, n, R, m, tol, text) {
     message(text)
+
+    set.seed(seed = 42)
+
+    testthat::skip_on_cran()
+
     testthat::test_that(
-      paste(text, "mice"),
-      {
+      desc = paste(text, "mice"),
+      code = {
         testthat::skip_on_cran()
         seed <- 42
-        set.seed(seed)
+        set.seed(seed = seed)
         cp <- 0.00
         b <- 0.10
         a <- 0.10
         sigma2ey <- 1 - b^2 - cp^2 - 2 * a * b * cp
         sigma2em <- 1 - a^2
         sigma2x <- 1
-        x <- rnorm(n = n, sd = sqrt(sigma2x))
-        m <- a * x + rnorm(n = n, sd = sqrt(sigma2em))
-        y <- cp * x + b * m + rnorm(n = n, sd = sqrt(sigma2ey))
+        x <- stats::rnorm(n = n, sd = sqrt(x = sigma2x))
+        m <- a * x + stats::rnorm(n = n, sd = sqrt(x = sigma2em))
+        y <- cp * x + b * m + stats::rnorm(n = n, sd = sqrt(x = sigma2ey))
         data <- data.frame(x, m, y)
         data[1, "x"] <- NA
         data[2, "m"] <- NA
@@ -39,7 +39,7 @@ lapply(
           missing = "fiml"
         )
         results_amelia <- MCMI(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "eigen",
@@ -50,28 +50,28 @@ lapply(
             m = 5L
           )
         )
-        set.seed(seed)
+        set.seed(seed = seed)
         answers <- MASS::mvrnorm(
           n = R,
-          mu = lavaan::coef(fit),
-          Sigma = lavaan::vcov(fit)
+          mu = lavaan::coef(object = fit),
+          Sigma = lavaan::vcov(object = fit)
         )
         answers <- cbind(
           answers,
           ab = answers[, "a"] * answers[, "b"]
         )
         testthat::expect_equal(
-          results_amelia$thetahat$est,
-          lavaan::parameterEstimates(fit)$est,
+          object = results_amelia$thetahat$est,
+          expected = lavaan::parameterEstimates(object = fit)$est,
           check.attributes = FALSE,
           tolerance = tol
         )
         testthat::expect_true(
-          abs(
-            .MCCI(
-              results_amelia
-            )["ab", "97.5%"] - quantile(
-              answers[, "ab"],
+          object = abs(
+            x = .MCCI(
+              object = results_amelia
+            )["ab", "97.5%"] - stats::quantile(
+              x = answers[, "ab"],
               .975,
               na.rm = TRUE
             )

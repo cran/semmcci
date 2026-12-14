@@ -11,7 +11,7 @@
 #' @return Prints a matrix of estimates, standard errors,
 #'   number of Monte Carlo replications, and confidence intervals.
 #'
-#' @examples
+#' @examplesIf requireNamespace("psych", quietly = TRUE)
 #' library(semmcci)
 #' library(lavaan)
 #'
@@ -68,10 +68,12 @@
 #'
 #' @keywords methods
 #' @export
-print.semmcci <- function(x,
-                          alpha = NULL,
-                          digits = 4,
-                          ...) {
+print.semmcci <- function(
+  x,
+  alpha = NULL,
+  digits = 4,
+  ...
+) {
   print.summary.semmcci(
     summary.semmcci(
       object = x,
@@ -95,7 +97,7 @@ print.semmcci <- function(x,
 #' @return Returns a matrix of estimates, standard errors,
 #'   number of Monte Carlo replications, and confidence intervals.
 #'
-#' @examples
+#' @examplesIf requireNamespace("psych", quietly = TRUE)
 #' library(semmcci)
 #' library(lavaan)
 #'
@@ -152,10 +154,12 @@ print.semmcci <- function(x,
 #'
 #' @keywords methods
 #' @export
-summary.semmcci <- function(object,
-                            alpha = NULL,
-                            digits = 4,
-                            ...) {
+summary.semmcci <- function(
+  object,
+  alpha = NULL,
+  digits = 4,
+  ...
+) {
   ci <- .MCCI(
     object = object,
     alpha = alpha
@@ -180,15 +184,17 @@ summary.semmcci <- function(object,
     x = ci,
     which = "digits"
   ) <- digits
-  class(ci) <- "summary.semmcci"
+  class(x = ci) <- "summary.semmcci"
   ci
 }
 
 #' @noRd
 #' @keywords internal
 #' @exportS3Method print summary.semmcci
-print.summary.semmcci <- function(x,
-                                  ...) {
+print.summary.semmcci <- function(
+  x,
+  ...
+) {
   print_summary <- attr(
     x = x,
     which = "print_summary"
@@ -206,8 +212,8 @@ print.summary.semmcci <- function(x,
   if (object$fun == "MCStd") {
     cat("Standardized Monte Carlo Confidence Intervals\n")
   }
-  print(print_summary)
-  invisible(x)
+  print(x = print_summary)
+  invisible(x = x)
 }
 
 #' Parameter Estimates
@@ -218,7 +224,7 @@ print.summary.semmcci <- function(x,
 #' @param ... additional arguments.
 #' @return Returns a vector of parameter estimates.
 #'
-#' @examples
+#' @examplesIf requireNamespace("psych", quietly = TRUE)
 #' library(semmcci)
 #' library(lavaan)
 #'
@@ -275,8 +281,10 @@ print.summary.semmcci <- function(x,
 #'
 #' @keywords methods
 #' @export
-coef.semmcci <- function(object,
-                         ...) {
+coef.semmcci <- function(
+  object,
+  ...
+) {
   object$thetahat$est
 }
 
@@ -289,7 +297,7 @@ coef.semmcci <- function(object,
 #' @return Returns a matrix of the variance-covariance matrix
 #'   of parameter estimates.
 #'
-#' @examples
+#' @examplesIf requireNamespace("psych", quietly = TRUE)
 #' library(semmcci)
 #' library(lavaan)
 #'
@@ -346,10 +354,12 @@ coef.semmcci <- function(object,
 #'
 #' @keywords methods
 #' @export
-vcov.semmcci <- function(object,
-                         ...) {
+vcov.semmcci <- function(
+  object,
+  ...
+) {
   stats::var(
-    object$thetahatstar
+    x = object$thetahatstar
   )
 }
 
@@ -366,7 +376,7 @@ vcov.semmcci <- function(object,
 #' @param level the confidence level required.
 #' @return Returns a matrix of confidence intervals.
 #'
-#' @examples
+#' @examplesIf requireNamespace("psych", quietly = TRUE)
 #' library(semmcci)
 #' library(lavaan)
 #'
@@ -423,31 +433,33 @@ vcov.semmcci <- function(object,
 #'
 #' @keywords methods
 #' @export
-confint.semmcci <- function(object,
-                            parm = NULL,
-                            level = 0.95,
-                            ...) {
+confint.semmcci <- function(
+  object,
+  parm = NULL,
+  level = 0.95,
+  ...
+) {
   ci <- .MCCI(
-    object,
+    object = object,
     alpha = 1 - level[1]
   )
-  if (is.null(parm)) {
+  if (is.null(x = parm)) {
     parameters <- rownames(
-      ci
+      x = ci
     )
-    if (!is.null(parameters)) {
+    if (!is.null(x = parameters)) {
       parm <- parameters
     } else {
-      parm <- seq_len(dim(ci)[1])
+      parm <- seq_len(length.out = dim(x = ci)[1])
     }
   }
   ci <- ci[parm, 4:5, drop = FALSE]
-  varnames <- colnames(ci)
+  varnames <- colnames(x = ci)
   varnames <- gsub(
     pattern = "%",
     replacement = " %",
     x = varnames
   )
-  colnames(ci) <- varnames
+  colnames(x = ci) <- varnames
   ci
 }

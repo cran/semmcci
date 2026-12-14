@@ -12,6 +12,39 @@
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
+#' @details
+#' Let \eqn{\hat{\boldsymbol{\theta}}} be the vector of parameter estimates
+#' and \eqn{\hat{\boldsymbol{V}}} its sampling covariance matrix,
+#' the arguments `coef` and `vcov`.
+#' The Monte Carlo draws are
+#' \deqn{\hat{\boldsymbol{\theta}}^{\ast}_{r} = \hat{\boldsymbol{\theta}} +
+#' \boldsymbol{A}^{\prime} \boldsymbol{z}_{r}, \quad \boldsymbol{z}_{r} \sim
+#' \mathcal{N} \left( \boldsymbol{0}, \boldsymbol{I} \right), \quad r = 1,
+#' \dots, R,}
+#' where \eqn{\boldsymbol{A}^{\prime} \boldsymbol{A} = \hat{\boldsymbol{V}}}.
+#' With `decomposition = "eigen"`,
+#' \eqn{\hat{\boldsymbol{V}} = \boldsymbol{Q} \boldsymbol{\Lambda}
+#' \boldsymbol{Q}^{\prime}} and
+#' \eqn{\boldsymbol{A} = \boldsymbol{Q} \boldsymbol{\Lambda}_{+}^{1 / 2}
+#' \boldsymbol{Q}^{\prime}},
+#' with negative eigenvalues set to zero
+#' (the draws do not depend on the signs of the eigenvectors);
+#' with `decomposition = "chol"`, \eqn{\boldsymbol{A}} is the upper Cholesky
+#' factor (the eigenvalue decomposition is used if it fails);
+#' `decomposition = "svd"` uses the singular value decomposition.
+#' With `pd = TRUE`, the function stops unless every eigenvalue
+#' \eqn{\lambda_{l} \geq - \mathrm{tol} \left| \lambda_{1} \right|}.
+#' A defined parameter \eqn{\phi = h \left( \boldsymbol{\theta} \right)},
+#' given by `func`,
+#' has the draws
+#' \eqn{\hat{\phi}^{\ast}_{r} = h \left( \hat{\boldsymbol{\theta}}^{\ast}_{r}
+#' \right)}.
+#' The confidence intervals are the percentile intervals
+#' \eqn{\left[ \hat{G}^{-1} \left( \alpha / 2 \right), \hat{G}^{-1} \left( 1 -
+#' \alpha / 2 \right) \right]},
+#' where \eqn{\hat{G}} is the empirical distribution function of the draws
+#' (Preacher & Selig, 2012).
+#'
 #' @param coef Numeric vector.
 #'   Vector of estimated parameters.
 #' @param vcov Numeric matrix.
@@ -72,17 +105,19 @@
 #' @family Monte Carlo in Structural Equation Modeling Functions
 #' @keywords semmcci mc
 #' @export
-MCFunc <- function(coef,
-                   vcov,
-                   func,
-                   ...,
-                   R = 20000L,
-                   alpha = c(0.001, 0.01, 0.05),
-                   decomposition = "eigen",
-                   pd = TRUE,
-                   tol = 1e-06,
-                   seed = NULL,
-                   ncores = NULL) {
+MCFunc <- function(
+  coef,
+  vcov,
+  func,
+  ...,
+  R = 20000L,
+  alpha = c(0.001, 0.01, 0.05),
+  decomposition = "eigen",
+  pd = TRUE,
+  tol = 1e-06,
+  seed = NULL,
+  ncores = NULL
+) {
   args <- list(
     coef = coef,
     vcov = vcov,
@@ -98,14 +133,14 @@ MCFunc <- function(coef,
   )
   # mc
   ## set up Monte Carlo
-  if (!is.null(seed)) {
-    set.seed(seed)
+  if (!is.null(x = seed)) {
+    set.seed(seed = seed)
   }
   thetahatstar <- as.data.frame(
-    t(
-      .ThetaHatStar(
+    x = t(
+      x = .ThetaHatStar(
         R = R,
-        scale = as.matrix(vcov),
+        scale = as.matrix(x = vcov),
         location = coef,
         decomposition = decomposition,
         pd = pd,
@@ -113,56 +148,12 @@ MCFunc <- function(coef,
       )$thetahatstar
     )
   )
-  par <- FALSE
-  if (!is.null(ncores)) {
-    # nolint start
-    ncores <- as.integer(ncores)
-    if (ncores > 1) {
-      par <- TRUE
-    }
-    # nolint end
-  }
-  if (par) {
-    # nolint start
-    available_cores <- parallel::detectCores()
-    if (ncores >= available_cores) {
-      ncores <- available_cores
-    }
-    os_type <- Sys.info()["sysname"]
-    if (os_type == "Darwin") {
-      fork <- TRUE
-    } else if (os_type == "Linux") {
-      fork <- TRUE
-    } else {
-      fork <- FALSE
-    }
-    if (fork) {
-      thetahatstar <- parallel::mclapply(
-        X = thetahatstar,
-        FUN = func,
-        mc.cores = ncores,
-        ...
-      )
-    } else {
-      cl <- parallel::makeCluster(ncores)
-      on.exit(
-        parallel::stopCluster(cl = cl)
-      )
-      thetahatstar <- parallel::parLapply(
-        cl = cl,
-        X = thetahatstar,
-        fun = func,
-        ...
-      )
-    }
-    # nolint end
-  } else {
-    thetahatstar <- lapply(
-      X = thetahatstar,
-      FUN = func,
-      ...
-    )
-  }
+  thetahatstar <- .MCFuncApply(
+    X = thetahatstar,
+    FUN = func,
+    ...,
+    ncores = ncores
+  )
   thetahatstar <- do.call(
     what = "rbind",
     args = thetahatstar
@@ -177,9 +168,9 @@ MCFunc <- function(coef,
     thetahatstar = thetahatstar,
     fun = "Func"
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "semmcci",
-    class(out)
+    class(x = out)
   )
   out
 }

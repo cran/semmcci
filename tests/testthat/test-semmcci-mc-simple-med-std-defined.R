@@ -1,17 +1,19 @@
 ## ---- test-semmcci-mc-simple-med-std-defined
 lapply(
   X = 1,
-  FUN = function(i,
-                 n,
-                 R,
-                 text) {
+  FUN = function(i, n, R, text) {
     message(text)
+
+    set.seed(seed = 42)
+
+    testthat::skip_on_cran()
+
     testthat::test_that(
-      paste(text, "chol"),
-      {
+      desc = paste(text, "chol"),
+      code = {
         testthat::skip_on_cran()
         seed <- 42
-        set.seed(seed)
+        set.seed(seed = seed)
         cp <- 0.00
         b <- 0.10
         a <- 0.10
@@ -24,9 +26,9 @@ lapply(
           a = a,
           ab = a * b
         )
-        x <- rnorm(n = n, sd = sqrt(sigma2x))
-        m <- a * x + rnorm(n = n, sd = sqrt(sigma2em))
-        y <- cp * x + b * m + rnorm(n = n, sd = sqrt(sigma2ey))
+        x <- stats::rnorm(n = n, sd = sqrt(x = sigma2x))
+        m <- a * x + stats::rnorm(n = n, sd = sqrt(x = sigma2em))
+        y <- cp * x + b * m + stats::rnorm(n = n, sd = sqrt(x = sigma2ey))
         data <- data.frame(x, m, y)
         model <- "
           y ~ cp * x + b * m
@@ -39,46 +41,46 @@ lapply(
           fixed.x = FALSE
         )
         results_unstd_chol <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "chol",
           seed = seed
         )
-        estimates <- lavaan::parameterEstimates(fit)$est
+        estimates <- lavaan::parameterEstimates(object = fit)$est
         results_unstd_chol$thetahatstar[3, ] <- estimates
-        results_chol <- MCStd(results_unstd_chol)
+        results_chol <- MCStd(mc = results_unstd_chol)
         results_unstd_eigen <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "eigen",
           seed = seed
         )
-        estimates <- lavaan::parameterEstimates(fit)$est
+        estimates <- lavaan::parameterEstimates(object = fit)$est
         results_unstd_eigen$thetahatstar[3, ] <- estimates
-        results_eigen <- MCStd(results_unstd_eigen)
+        results_eigen <- MCStd(mc = results_unstd_eigen)
         results_unstd_svd <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "svd",
           seed = seed
         )
-        estimates <- lavaan::parameterEstimates(fit)$est
+        estimates <- lavaan::parameterEstimates(object = fit)$est
         results_unstd_svd$thetahatstar[3, ] <- estimates
-        results_svd <- MCStd(results_unstd_svd)
+        results_svd <- MCStd(mc = results_unstd_svd)
         testthat::expect_equal(
-          results_chol$thetahatstar[3, ],
-          lavaan::standardizedSolution(fit)$est.std,
+          object = results_chol$thetahatstar[3, ],
+          expected = lavaan::standardizedSolution(object = fit)$est.std,
           check.attributes = FALSE
         )
         testthat::expect_equal(
-          .MCCI(
-            results_chol
+          object = .MCCI(
+            object = results_chol
           )["ab", "97.5%"],
-          quantile(
-            results_chol$thetahatstar[, "ab"],
+          expected = stats::quantile(
+            x = results_chol$thetahatstar[, "ab"],
             .975,
             na.rm = TRUE
           ),
@@ -87,11 +89,11 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "eigen"),
-      {
+      desc = paste(text, "eigen"),
+      code = {
         testthat::skip_on_cran()
         seed <- 42
-        set.seed(seed)
+        set.seed(seed = seed)
         cp <- 0.00
         b <- 0.10
         a <- 0.10
@@ -104,9 +106,9 @@ lapply(
           a = a,
           ab = a * b
         )
-        x <- rnorm(n = n, sd = sqrt(sigma2x))
-        m <- a * x + rnorm(n = n, sd = sqrt(sigma2em))
-        y <- cp * x + b * m + rnorm(n = n, sd = sqrt(sigma2ey))
+        x <- stats::rnorm(n = n, sd = sqrt(x = sigma2x))
+        m <- a * x + stats::rnorm(n = n, sd = sqrt(x = sigma2em))
+        y <- cp * x + b * m + stats::rnorm(n = n, sd = sqrt(x = sigma2ey))
         data <- data.frame(x, m, y)
         model <- "
           y ~ cp * x + b * m
@@ -119,46 +121,46 @@ lapply(
           fixed.x = FALSE
         )
         results_unstd_chol <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "chol",
           seed = seed
         )
-        estimates <- lavaan::parameterEstimates(fit)$est
+        estimates <- lavaan::parameterEstimates(object = fit)$est
         results_unstd_chol$thetahatstar[3, ] <- estimates
-        results_chol <- MCStd(results_unstd_chol)
+        results_chol <- MCStd(mc = results_unstd_chol)
         results_unstd_eigen <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "eigen",
           seed = seed
         )
-        estimates <- lavaan::parameterEstimates(fit)$est
+        estimates <- lavaan::parameterEstimates(object = fit)$est
         results_unstd_eigen$thetahatstar[3, ] <- estimates
-        results_eigen <- MCStd(results_unstd_eigen)
+        results_eigen <- MCStd(mc = results_unstd_eigen)
         results_unstd_svd <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "svd",
           seed = seed
         )
-        estimates <- lavaan::parameterEstimates(fit)$est
+        estimates <- lavaan::parameterEstimates(object = fit)$est
         results_unstd_svd$thetahatstar[3, ] <- estimates
-        results_svd <- MCStd(results_unstd_svd)
+        results_svd <- MCStd(mc = results_unstd_svd)
         testthat::expect_equal(
-          results_eigen$thetahatstar[3, ],
-          lavaan::standardizedSolution(fit)$est.std,
+          object = results_eigen$thetahatstar[3, ],
+          expected = lavaan::standardizedSolution(object = fit)$est.std,
           check.attributes = FALSE
         )
         testthat::expect_equal(
-          .MCCI(
-            results_eigen
+          object = .MCCI(
+            object = results_eigen
           )["ab", "97.5%"],
-          quantile(
-            results_eigen$thetahatstar[, "ab"],
+          expected = stats::quantile(
+            x = results_eigen$thetahatstar[, "ab"],
             .975,
             na.rm = TRUE
           ),
@@ -167,11 +169,11 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "svd"),
-      {
+      desc = paste(text, "svd"),
+      code = {
         testthat::skip_on_cran()
         seed <- 42
-        set.seed(seed)
+        set.seed(seed = seed)
         cp <- 0.00
         b <- 0.10
         a <- 0.10
@@ -184,9 +186,9 @@ lapply(
           a = a,
           ab = a * b
         )
-        x <- rnorm(n = n, sd = sqrt(sigma2x))
-        m <- a * x + rnorm(n = n, sd = sqrt(sigma2em))
-        y <- cp * x + b * m + rnorm(n = n, sd = sqrt(sigma2ey))
+        x <- stats::rnorm(n = n, sd = sqrt(x = sigma2x))
+        m <- a * x + stats::rnorm(n = n, sd = sqrt(x = sigma2em))
+        y <- cp * x + b * m + stats::rnorm(n = n, sd = sqrt(x = sigma2ey))
         data <- data.frame(x, m, y)
         model <- "
           y ~ cp * x + b * m
@@ -199,46 +201,46 @@ lapply(
           fixed.x = FALSE
         )
         results_unstd_chol <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "chol",
           seed = seed
         )
-        estimates <- lavaan::parameterEstimates(fit)$est
+        estimates <- lavaan::parameterEstimates(object = fit)$est
         results_unstd_chol$thetahatstar[3, ] <- estimates
-        results_chol <- MCStd(results_unstd_chol)
+        results_chol <- MCStd(mc = results_unstd_chol)
         results_unstd_eigen <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "eigen",
           seed = seed
         )
-        estimates <- lavaan::parameterEstimates(fit)$est
+        estimates <- lavaan::parameterEstimates(object = fit)$est
         results_unstd_eigen$thetahatstar[3, ] <- estimates
-        results_eigen <- MCStd(results_unstd_eigen)
+        results_eigen <- MCStd(mc = results_unstd_eigen)
         results_unstd_svd <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "svd",
           seed = seed
         )
-        estimates <- lavaan::parameterEstimates(fit)$est
+        estimates <- lavaan::parameterEstimates(object = fit)$est
         results_unstd_svd$thetahatstar[3, ] <- estimates
-        results_svd <- MCStd(results_unstd_svd)
+        results_svd <- MCStd(mc = results_unstd_svd)
         testthat::expect_equal(
-          results_svd$thetahatstar[3, ],
-          lavaan::standardizedSolution(fit)$est.std,
+          object = results_svd$thetahatstar[3, ],
+          expected = lavaan::standardizedSolution(object = fit)$est.std,
           check.attributes = FALSE
         )
         testthat::expect_equal(
-          .MCCI(
-            results_svd
+          object = .MCCI(
+            object = results_svd
           )["ab", "97.5%"],
-          quantile(
-            results_svd$thetahatstar[, "ab"],
+          expected = stats::quantile(
+            x = results_svd$thetahatstar[, "ab"],
             .975,
             na.rm = TRUE
           ),

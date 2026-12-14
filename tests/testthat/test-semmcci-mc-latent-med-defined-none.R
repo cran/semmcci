@@ -1,14 +1,16 @@
 ## ---- test-semmcci-mc-latent-med-defined-none
 lapply(
   X = 1,
-  FUN = function(i,
-                 R,
-                 tol,
-                 text) {
+  FUN = function(i, R, tol, text) {
     message(text)
+
+    set.seed(seed = 42)
+
+    testthat::skip_on_cran()
+
     testthat::test_that(
-      paste(text, "chol"),
-      {
+      desc = paste(text, "chol"),
+      code = {
         testthat::skip_on_cran()
         seed <- 42
         data <- lavaan::HolzingerSwineford1939
@@ -23,43 +25,45 @@ lapply(
           data = data
         )
         results_chol <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "chol",
           seed = seed
         )
         results_eigen <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "eigen",
           seed = seed
         )
         results_svd <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "svd",
           seed = seed
         )
-        set.seed(seed)
+        set.seed(seed = seed)
         answers <- MASS::mvrnorm(
           n = R,
-          mu = lavaan::coef(fit),
-          Sigma = lavaan::vcov(fit)
+          mu = lavaan::coef(object = fit),
+          Sigma = lavaan::vcov(object = fit)
         )
         testthat::expect_equal(
-          results_chol$thetahat$est[names(lavaan::coef(fit))],
-          as.vector(lavaan::coef(fit)),
+          object = results_chol$thetahat$est[
+            names(x = lavaan::coef(object = fit))
+          ],
+          expected = as.vector(x = lavaan::coef(object = fit)),
           check.attributes = FALSE
         )
         testthat::expect_true(
-          abs(
-            .MCCI(
-              results_chol
-            )["visual~~textual", "97.5%"] - quantile(
-              answers[, "visual~~textual"],
+          object = abs(
+            x = .MCCI(
+              object = results_chol
+            )["visual~~textual", "97.5%"] - stats::quantile(
+              x = answers[, "visual~~textual"],
               .975,
               na.rm = TRUE
             )
@@ -68,8 +72,8 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "eigen"),
-      {
+      desc = paste(text, "eigen"),
+      code = {
         testthat::skip_on_cran()
         seed <- 42
         data <- lavaan::HolzingerSwineford1939
@@ -84,43 +88,45 @@ lapply(
           data = data
         )
         results_chol <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "chol",
           seed = seed
         )
         results_eigen <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "eigen",
           seed = seed
         )
         results_svd <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "svd",
           seed = seed
         )
-        set.seed(seed)
+        set.seed(seed = seed)
         answers <- MASS::mvrnorm(
           n = R,
-          mu = lavaan::coef(fit),
-          Sigma = lavaan::vcov(fit)
+          mu = lavaan::coef(object = fit),
+          Sigma = lavaan::vcov(object = fit)
         )
         testthat::expect_equal(
-          results_eigen$thetahat$est[names(lavaan::coef(fit))],
-          as.vector(lavaan::coef(fit)),
+          object = results_eigen$thetahat$est[
+            names(x = lavaan::coef(object = fit))
+          ],
+          expected = as.vector(x = lavaan::coef(object = fit)),
           check.attributes = FALSE
         )
         testthat::expect_true(
-          abs(
-            .MCCI(
-              results_eigen
-            )["visual~~textual", "97.5%"] - quantile(
-              answers[, "visual~~textual"],
+          object = abs(
+            x = .MCCI(
+              object = results_eigen
+            )["visual~~textual", "97.5%"] - stats::quantile(
+              x = answers[, "visual~~textual"],
               .975,
               na.rm = TRUE
             )
@@ -129,8 +135,8 @@ lapply(
       }
     )
     testthat::test_that(
-      paste(text, "svd"),
-      {
+      desc = paste(text, "svd"),
+      code = {
         testthat::skip_on_cran()
         seed <- 42
         data <- lavaan::HolzingerSwineford1939
@@ -145,43 +151,45 @@ lapply(
           data = data
         )
         results_chol <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "chol",
           seed = seed
         )
         results_eigen <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "eigen",
           seed = seed
         )
         results_svd <- MC(
-          fit,
+          lav = fit,
           R = R,
           alpha = c(0.001, 0.01, 0.05),
           decomposition = "svd",
           seed = seed
         )
-        set.seed(seed)
+        set.seed(seed = seed)
         answers <- MASS::mvrnorm(
           n = R,
-          mu = lavaan::coef(fit),
-          Sigma = lavaan::vcov(fit)
+          mu = lavaan::coef(object = fit),
+          Sigma = lavaan::vcov(object = fit)
         )
         testthat::expect_equal(
-          results_svd$thetahat$est[names(lavaan::coef(fit))],
-          as.vector(lavaan::coef(fit)),
+          object = results_svd$thetahat$est[
+            names(x = lavaan::coef(object = fit))
+          ],
+          expected = as.vector(x = lavaan::coef(object = fit)),
           check.attributes = FALSE
         )
         testthat::expect_true(
-          abs(
-            .MCCI(
-              results_svd
-            )["visual~~textual", "97.5%"] - quantile(
-              answers[, "visual~~textual"],
+          object = abs(
+            x = .MCCI(
+              object = results_svd
+            )["visual~~textual", "97.5%"] - stats::quantile(
+              x = answers[, "visual~~textual"],
               .975,
               na.rm = TRUE
             )

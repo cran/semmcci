@@ -11,6 +11,22 @@
 #'
 #' @author Ivan Jacob Agaloos Pesigan
 #'
+#' @details
+#' Let \eqn{\hat{\boldsymbol{\theta}}^{\ast}_{1}, \dots,
+#' \hat{\boldsymbol{\theta}}^{\ast}_{R}} be the elements of `coef`,
+#' a sampling distribution of the parameters generated elsewhere,
+#' and \eqn{\hat{\boldsymbol{\theta}}} the estimates in `est`.
+#' A defined parameter \eqn{\phi = h \left( \boldsymbol{\theta} \right)},
+#' given by `func`, has the estimate
+#' \eqn{h \left( \hat{\boldsymbol{\theta}} \right)} and the draws
+#' \eqn{\hat{\phi}^{\ast}_{r} = h \left( \hat{\boldsymbol{\theta}}^{\ast}_{r}
+#' \right)}.
+#' The confidence intervals are the percentile intervals
+#' \eqn{\left[ \hat{G}^{-1} \left( \alpha / 2 \right), \hat{G}^{-1} \left( 1 -
+#' \alpha / 2 \right) \right]},
+#' where \eqn{\hat{G}} is the empirical distribution function of the draws
+#' (Preacher & Selig, 2012).
+#'
 #' @param coef List.
 #'   A list of parameters.
 #' @param func R function.
@@ -85,12 +101,14 @@
 #' @family Monte Carlo in Structural Equation Modeling Functions
 #' @keywords semmcci mc
 #' @export
-Func <- function(coef,
-                 func,
-                 ...,
-                 est,
-                 alpha = c(0.001, 0.01, 0.05),
-                 ncores = NULL) {
+Func <- function(
+  coef,
+  func,
+  ...,
+  est,
+  alpha = c(0.001, 0.01, 0.05),
+  ncores = NULL
+) {
   args <- list(
     coef = coef,
     func = func,
@@ -100,16 +118,16 @@ Func <- function(coef,
     ncores = ncores
   )
   par <- FALSE
-  if (!is.null(ncores)) {
-    ncores <- as.integer(ncores)
+  if (!is.null(x = ncores)) {
+    ncores <- as.integer(x = ncores)
     if (ncores > 1) {
       par <- TRUE
     }
   }
   if (par) {
-    cl <- parallel::makeCluster(ncores)
+    cl <- parallel::makeCluster(spec = ncores)
     on.exit(
-      parallel::stopCluster(cl = cl)
+      expr = parallel::stopCluster(cl = cl)
     )
     thetahatstar <- parallel::parLapply(
       cl = cl,
@@ -138,9 +156,9 @@ Func <- function(coef,
     thetahatstar = thetahatstar,
     fun = "Func"
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "semmcci",
-    class(out)
+    class(x = out)
   )
   out
 }

@@ -14,6 +14,36 @@
 #' in the `lavaan` model syntax.
 #'
 #' @inheritParams MC
+#' @author Ivan Jacob Agaloos Pesigan
+#'
+#' @details
+#' Let \eqn{\hat{\boldsymbol{\theta}}_{m}} and
+#' \eqn{\hat{\boldsymbol{V}}_{m}} be the estimates and their
+#' sampling covariance matrix in imputed data set \eqn{m = 1, \dots, M}.
+#' The pooled estimates and covariance matrices (Rubin's rules) are
+#' \deqn{\bar{\boldsymbol{\theta}} = \frac{1}{M} \sum_{m = 1}^{M}
+#' \hat{\boldsymbol{\theta}}_{m}, \quad \bar{\boldsymbol{W}} = \frac{1}{M}
+#' \sum_{m = 1}^{M} \hat{\boldsymbol{V}}_{m}, \quad \boldsymbol{B} =
+#' \frac{1}{M - 1} \sum_{m = 1}^{M} \left( \hat{\boldsymbol{\theta}}_{m} -
+#' \bar{\boldsymbol{\theta}} \right) \left( \hat{\boldsymbol{\theta}}_{m} -
+#' \bar{\boldsymbol{\theta}} \right)^{\prime},}
+#' \deqn{\boldsymbol{T} = \bar{\boldsymbol{W}} + \left( 1 + \frac{1}{M}
+#' \right) \boldsymbol{B}.}
+#' The draws are generated as in [MC()],
+#' with \eqn{\bar{\boldsymbol{\theta}}} and \eqn{\boldsymbol{T}}
+#' in place of \eqn{\hat{\boldsymbol{\theta}}} and
+#' \eqn{\hat{\boldsymbol{V}}}.
+#' A defined parameter \eqn{\phi = h \left( \boldsymbol{\theta} \right)},
+#' given by the `:=` operator in the model syntax,
+#' has the draws
+#' \eqn{\hat{\phi}^{\ast}_{r} = h \left( \hat{\boldsymbol{\theta}}^{\ast}_{r}
+#' \right)}.
+#' The confidence intervals are the percentile intervals
+#' \eqn{\left[ \hat{G}^{-1} \left( \alpha / 2 \right), \hat{G}^{-1} \left( 1 -
+#' \alpha / 2 \right) \right]},
+#' where \eqn{\hat{G}} is the empirical distribution function of the draws
+#' (Preacher & Selig, 2012).
+#'
 #' @param mi Object of class `mids` (output of [mice::mice()]),
 #'   object of class `amelia` (output of [Amelia::amelia()]),
 #'   or a list of multiply imputed data sets.
@@ -29,7 +59,7 @@
 #'     \item{fun}{Function used ("MCMI").}
 #'   }
 #'
-#' @examples
+#' @examplesIf requireNamespace("psych", quietly = TRUE)
 #' library(semmcci)
 #' library(lavaan)
 #'
@@ -75,17 +105,24 @@
 #' *Multiple imputation for nonresponse in surveys*.
 #' John Wiley & Sons, Inc.
 #'
+#' Preacher, K. J., & Selig, J. P. (2012).
+#' Advantages of Monte Carlo confidence intervals for indirect effects.
+#' *Communication Methods and Measures*, *6*(2), 77--98.
+#' \doi{10.1080/19312458.2012.679848}
+#'
 #' @family Monte Carlo in Structural Equation Modeling Functions
 #' @keywords semmcci mc
 #' @export
-MCMI <- function(lav,
-                 mi,
-                 R = 20000L,
-                 alpha = c(0.001, 0.01, 0.05),
-                 decomposition = "eigen",
-                 pd = TRUE,
-                 tol = 1e-06,
-                 seed = NULL) {
+MCMI <- function(
+  lav,
+  mi,
+  R = 20000L,
+  alpha = c(0.001, 0.01, 0.05),
+  decomposition = "eigen",
+  pd = TRUE,
+  tol = 1e-06,
+  seed = NULL
+) {
   stopifnot(
     inherits(
       x = lav,
@@ -97,9 +134,9 @@ MCMI <- function(lav,
       "The \'data\' argument in \'lavaan\' is required by \'MCMI()\'."
     )
   }
-  call0 <- stats::getCall(lav)
+  call0 <- stats::getCall(x = lav)
   call1 <- call0
-  for (i in seq_along(call0)) {
+  for (i in seq_along(along.with = call0)) {
     call1[[i]] <- eval(
       expr = call0[[i]],
       envir = parent.frame()
@@ -112,7 +149,7 @@ MCMI <- function(lav,
     )
   ) {
     imp <- mice::complete(
-      mi,
+      data = mi,
       action = "all"
     )
   } else if (
@@ -152,21 +189,21 @@ MCMI <- function(lav,
   pooled <- .MICombine(
     coefs = coefs,
     vcovs = vcovs,
-    M = length(coefs),
-    k = length(coefs[[1]]),
+    M = length(x = coefs),
+    k = length(x = coefs[[1]]),
     adj = TRUE
   )
   scale <- pooled$total
   location <- pooled$est
   # mc
-  if (!is.null(decomposition)) {
+  if (!is.null(x = decomposition)) {
     if (decomposition == "chol") {
       pd <- FALSE
     }
   }
   ## set up Monte Carlo
-  if (!is.null(seed)) {
-    set.seed(seed)
+  if (!is.null(x = seed)) {
+    set.seed(seed = seed)
   }
   thetahatstar <- .ThetaHatStar(
     R = R,
@@ -183,7 +220,7 @@ MCMI <- function(lav,
   thetahat <- .ThetaHat(
     object = lav,
     est = colMeans(
-      do.call(
+      x = do.call(
         what = "rbind",
         args = lapply(
           X = fits,
@@ -219,9 +256,9 @@ MCMI <- function(lav,
     thetahatstar = thetahatstar,
     fun = "MCMI"
   )
-  class(out) <- c(
+  class(x = out) <- c(
     "semmcci",
-    class(out)
+    class(x = out)
   )
   out
 }

@@ -36,7 +36,11 @@ Significance level \eqn{\alpha}.}
 \item{decomposition}{Character string.
 Matrix decomposition of the sampling variance-covariance matrix
 for the data generation.
-If \code{decomposition = "chol"}, use Cholesky decomposition.
+If \code{decomposition = "chol"}, use Cholesky decomposition;
+if the Cholesky decomposition fails
+(for example, a singular matrix
+from equality constraints),
+the eigenvalue decomposition is used.
 If \code{decomposition = "eigen"}, use eigenvalue decomposition.
 If \code{decomposition = "svd"}, use singular value decomposition.}
 
@@ -75,8 +79,41 @@ using the parameter estimates and the sampling variance-covariance matrix.
 Confidence intervals for defined parameters
 are generated using the simulated sampling distribution.
 Parameters are defined using the \code{def} argument.
+
+Let \eqn{\hat{\boldsymbol{\theta}}} be the vector of parameter estimates
+and \eqn{\hat{\boldsymbol{V}}} its sampling covariance matrix,
+\code{coef(object)} and \code{vcov(object)} for the parameters named in \code{def}.
+The Monte Carlo draws are
+\deqn{\hat{\boldsymbol{\theta}}^{\ast}_{r} = \hat{\boldsymbol{\theta}} +
+\boldsymbol{A}^{\prime} \boldsymbol{z}_{r}, \quad \boldsymbol{z}_{r} \sim
+\mathcal{N} \left( \boldsymbol{0}, \boldsymbol{I} \right), \quad r = 1,
+\dots, R,}
+where \eqn{\boldsymbol{A}^{\prime} \boldsymbol{A} = \hat{\boldsymbol{V}}}.
+With \code{decomposition = "eigen"},
+\eqn{\hat{\boldsymbol{V}} = \boldsymbol{Q} \boldsymbol{\Lambda}
+\boldsymbol{Q}^{\prime}} and
+\eqn{\boldsymbol{A} = \boldsymbol{Q} \boldsymbol{\Lambda}_{+}^{1 / 2}
+\boldsymbol{Q}^{\prime}},
+with negative eigenvalues set to zero
+(the draws do not depend on the signs of the eigenvectors);
+with \code{decomposition = "chol"}, \eqn{\boldsymbol{A}} is the upper Cholesky
+factor (the eigenvalue decomposition is used if it fails);
+\code{decomposition = "svd"} uses the singular value decomposition.
+With \code{pd = TRUE}, the function stops unless every eigenvalue
+\eqn{\lambda_{l} \geq - \mathrm{tol} \left| \lambda_{1} \right|}.
+A defined parameter \eqn{\phi = h \left( \boldsymbol{\theta} \right)},
+given by an expression in \code{def},
+has the draws
+\eqn{\hat{\phi}^{\ast}_{r} = h \left( \hat{\boldsymbol{\theta}}^{\ast}_{r}
+\right)}.
+The confidence intervals are the percentile intervals
+\eqn{\left[ \hat{G}^{-1} \left( \alpha / 2 \right), \hat{G}^{-1} \left( 1 -
+\alpha / 2 \right) \right]},
+where \eqn{\hat{G}} is the empirical distribution function of the draws
+(Preacher & Selig, 2012).
 }
 \examples{
+\dontshow{if (requireNamespace("psych", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 library(semmcci)
 library(lavaan)
 
@@ -103,7 +140,7 @@ MCGeneric(
     "cp + (a * b)"
   )
 )
-
+\dontshow{\}) # examplesIf}
 }
 \references{
 MacKinnon, D. P., Lockwood, C. M., & Williams, J. (2004).

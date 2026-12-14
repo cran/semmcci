@@ -1,12 +1,16 @@
 ## ---- test-semmcci-mc-moment
 lapply(
   X = 1,
-  FUN = function(i,
-                 text) {
+  FUN = function(i, text) {
     message(text)
+
+    set.seed(seed = 42)
+
+    testthat::skip_on_cran()
+
     testthat::test_that(
-      paste(text, "MCCI error"),
-      {
+      desc = paste(text, "MCCI error"),
+      code = {
         testthat::skip_on_cran()
         lower <- "
           11.834
@@ -17,7 +21,7 @@ lapply(
           -21.899 -18.831 -21.748 -18.775 35.522 450.288
         "
         sample_cov <- lavaan::lav_getcov(
-          lower,
+          x = lower,
           names = c(
             "anomia67",
             "powerless67",
@@ -46,9 +50,9 @@ lapply(
           sample.nobs = 932
         )
         testthat::expect_error(
-          MCMI(fit)
+          object = MCMI(lav = fit)
         )
-        MC(fit)
+        MC(lav = fit)
       }
     )
   },
